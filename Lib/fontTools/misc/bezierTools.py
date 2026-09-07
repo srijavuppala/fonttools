@@ -1309,9 +1309,19 @@ def _split_segment_at_t(c, t):
     raise ValueError("Unknown curve degree")
 
 
+_MAX_CURVE_CURVE_INTERSECTION_DEPTH = 100
+
+
 def _curve_curve_intersections_t(
-    curve1, curve2, precision=1e-3, range1=None, range2=None
+    curve1, curve2, precision=1e-3, range1=None, range2=None, _depth=0
 ):
+    if _depth > _MAX_CURVE_CURVE_INTERSECTION_DEPTH:
+        raise ValueError(
+            "curveCurveIntersections: failed to converge after "
+            f"{_MAX_CURVE_CURVE_INTERSECTION_DEPTH} subdivisions; "
+            "curves may contain extreme or degenerate coordinates"
+        )
+
     bounds1 = _curve_bounds(curve1)
     bounds2 = _curve_bounds(curve2)
 
@@ -1343,22 +1353,22 @@ def _curve_curve_intersections_t(
     found = []
     found.extend(
         _curve_curve_intersections_t(
-            c11, c21, precision, range1=c11_range, range2=c21_range
+            c11, c21, precision, range1=c11_range, range2=c21_range, _depth=_depth + 1
         )
     )
     found.extend(
         _curve_curve_intersections_t(
-            c12, c21, precision, range1=c12_range, range2=c21_range
+            c12, c21, precision, range1=c12_range, range2=c21_range, _depth=_depth + 1
         )
     )
     found.extend(
         _curve_curve_intersections_t(
-            c11, c22, precision, range1=c11_range, range2=c22_range
+            c11, c22, precision, range1=c11_range, range2=c22_range, _depth=_depth + 1
         )
     )
     found.extend(
         _curve_curve_intersections_t(
-            c12, c22, precision, range1=c12_range, range2=c22_range
+            c12, c22, precision, range1=c12_range, range2=c22_range, _depth=_depth + 1
         )
     )
 

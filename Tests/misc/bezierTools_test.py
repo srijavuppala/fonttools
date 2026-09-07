@@ -254,3 +254,16 @@ def test_linelike_curve_curve_regression():
     # sanity check that the two points are approximately equal
     # (before the fix, the dist was ~100)
     assert abs(dist) < 0.001
+
+
+# see https://github.com/fonttools/fonttools/issues/4166
+def test_curveCurveIntersections_extreme_coordinates_raises():
+    # curves with extreme finite coordinates can fail to converge when
+    # repeatedly subdivided, due to loss of floating point precision;
+    # this used to recurse indefinitely (segfaulting when compiled with
+    # Cython) instead of raising a catchable exception
+    with pytest.raises(ValueError, match="failed to converge"):
+        curveCurveIntersections(
+            ((1e308, -1e308), (0.0, 0.0), (-1e308, 1e308)),
+            ((0.0, 0.0), (1.0, 1.0), (2.0, 0.0)),
+        )
